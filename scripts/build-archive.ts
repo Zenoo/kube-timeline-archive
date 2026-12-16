@@ -7,6 +7,7 @@ import { decode } from 'he';
 import {
   archiveCommit,
   archiveRepo,
+  type FeaturedPhoto,
   type Manifest,
   type Month,
   type Photo,
@@ -168,6 +169,7 @@ for (const [user, photos] of byPlayer) {
 
 await mkdir('public/data', { recursive: true });
 const years: Year[] = [];
+const featured: FeaturedPhoto[] = [];
 
 for (const [year, sessions] of [...byYear].sort(([a], [b]) => a - b)) {
   sessions.sort((a, b) => a.photos[0][1] - b.photos[0][1] || a.photos[0][0] - b.photos[0][0]);
@@ -197,6 +199,20 @@ for (const [year, sessions] of [...byYear].sort(([a], [b]) => a - b)) {
     photos: months.reduce((sum, month) => sum + month.photos, 0),
     months,
   });
+
+  // Keep the header index small while including photos from every year.
+  const available = sessions.flatMap(({ photos }) => photos.filter((photo) => !photo[5]));
+  const featuredCount = Math.min(available.length, 48);
+
+  for (let index = 0; index < featuredCount; index++) {
+    const position = Math.floor(((index + 0.5) * available.length) / featuredCount);
+
+    featured.push({
+      photo: available[position],
+      year,
+    });
+  }
+
   await writeFile('public/data/' + year + '.json', JSON.stringify(sessions));
 }
 
@@ -205,6 +221,7 @@ const manifest: Manifest = {
   players,
   photos: entries.length,
   images,
+  featured,
   sessions: years.reduce((sum, year) => sum + year.sessions, 0),
 };
 

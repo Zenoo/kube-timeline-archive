@@ -77,6 +77,7 @@ const search = async (
   if (
     !filters.user.trim() &&
     !filters.title.trim() &&
+    !filters.location &&
     coordinateKeys.every((key) => !filters[key])
   ) {
     const total = orderedYears.reduce((count, year) => count + year.sessions, 0);

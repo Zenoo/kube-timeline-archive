@@ -18,6 +18,9 @@
 *::after {
   box-sizing: border-box;
 }
+html {
+  scroll-behavior: smooth;
+}
 body {
   margin: 0;
   min-width: 290px;
@@ -212,29 +215,48 @@ img {
   background: #f9edd8;
   padding: 8px;
   box-shadow: 0 16px 38px #120d20a6;
+  transition:
+    transform 160ms ease,
+    opacity 160ms ease;
 }
-.hero-print img {
-  width: 100%;
+.hero-preview {
+  display: grid;
   aspect-ratio: 4 / 3;
-  object-fit: cover;
+  overflow: hidden;
   background: #4a506c;
+}
+.hero-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hero-preview .image-unavailable {
+  color: #fffaf0;
 }
 .hero-print-back {
   width: 49%;
   inset: 9% auto auto 5%;
   transform: rotate(-10deg);
-  opacity: 0.76;
+  opacity: 0.83;
+}
+.hero-print-back:hover,
+.hero-print-back:focus-visible {
+  transform: rotate(-12deg) translateX(-6px);
+  opacity: 1;
+}
+.hero-print-back:focus-visible {
+  z-index: 2;
 }
 .hero-print-front {
+  z-index: 1;
   width: 68%;
   inset: 3% 6% auto auto;
   transform: rotate(5deg);
-  transition: transform 160ms ease;
 }
 .hero-print-front:hover {
   transform: rotate(2deg) translateY(-4px);
 }
-.hero-print-front > span {
+.hero-caption {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -242,12 +264,20 @@ img {
   color: #322740;
   text-align: left;
 }
-.hero-print-front strong {
+.hero-caption strong {
   margin-right: auto;
   font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.hero-print-front small {
+.hero-caption small {
   font: 500 10px var(--mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hero-caption svg {
+  flex: none;
 }
 .hero-stat {
   position: absolute;
@@ -288,7 +318,6 @@ img {
   font-size: 14px;
   margin: 8px 0 0;
 }
-.sort,
 .button,
 .icon-button {
   display: inline-flex;
@@ -308,31 +337,16 @@ img {
   padding: 8px 13px;
 }
 .button:hover,
-.icon-button:hover,
-.sort:hover {
+.icon-button:hover {
   background: #f1ebfa;
   border-color: #bfb0d6;
 }
 .button:disabled {
   opacity: 0.55;
 }
-.sort {
-  position: relative;
-  padding-inline: 12px;
+.timeline-sort {
+  min-width: 154px;
   flex: none;
-}
-.sort select {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 8px 30px 8px 35px;
-  margin-inline: -35px -30px;
-  color: inherit;
-  z-index: 1;
-  font-weight: 600;
-}
-.sort svg {
-  color: var(--purple);
 }
 .filters {
   background: #fff;
@@ -346,7 +360,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 11px;
+  margin-bottom: 17px;
 }
 .filter-heading > span {
   display: inline-flex;
@@ -378,67 +392,50 @@ img {
   grid-template-columns: minmax(0, 1.13fr) minmax(0, 1.22fr) minmax(112px, 0.75fr) auto;
   gap: 12px;
 }
-.field {
-  display: grid;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 700;
+.filter-grid > * {
   min-width: 0;
-}
-.input-shell,
-.coordinate-input {
-  display: flex;
-  min-height: 42px;
-  align-items: center;
-  position: relative;
-  border: 1px solid var(--border);
-  background: #faf9fd;
-  border-radius: 7px;
-}
-.input-shell > svg {
-  position: absolute;
-  pointer-events: none;
-  left: 11px;
-  color: var(--purple);
-}
-.input-shell > .select-chevron {
-  left: auto;
-  right: 10px;
-}
-.input-shell input,
-.input-shell select {
-  border: 0;
-  appearance: none;
-  background: transparent;
-  border-radius: 7px;
-  min-width: 0;
-  width: 100%;
-  color: var(--ink);
-  padding: 10px 12px 10px 36px;
-  font-size: 14px;
-  font-weight: 500;
-  min-height: 40px;
-}
-.input-shell select {
-  padding-right: 28px;
-}
-input::placeholder {
-  color: #716b82;
-  opacity: 1;
 }
 .coordinate-toggle {
-  background: #f3eef9;
-  border-color: #e5dcf2;
-  color: #493271;
-  min-height: 42px;
+  min-height: 40px;
   white-space: nowrap;
 }
-.coordinate-toggle[aria-expanded='true'] > svg:last-child {
-  transform: rotate(180deg);
+.player-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+}
+.player-identity strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.player-id.MuiChip-root {
+  height: 19px;
+  flex: none;
+  border-radius: 4px;
+  font: 500 10px var(--mono);
+}
+.player-id .MuiChip-label {
+  padding: 0 5px;
+}
+.twin-id.MuiChip-root {
+  background: #e6ecfa;
+  color: #35558b;
+}
+.muxxu-id.MuiChip-root {
+  background: #ede5fa;
+  color: #573580;
+}
+.MuiAutocomplete-tag:has(.player-identity) {
+  max-width: calc(100% - 35px);
 }
 .active-count {
   display: inline-grid;
   place-items: center;
+  margin-left: 5px;
   background: #5b408c;
   color: #fff;
   min-width: 19px;
@@ -456,15 +453,66 @@ input::placeholder {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
-.coordinate-input {
-  color: var(--ink);
-  padding: 0 10px;
-  font-size: 14px;
-  font-weight: 500;
-  width: 100%;
+.coordinate-summary,
+.map-toolbar,
+.map-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.coordinate-input[aria-invalid='true'] {
-  border-color: #a13853;
+.coordinate-summary,
+.map-footer {
+  justify-content: space-between;
+}
+.map-toolbar {
+  margin-bottom: 9px;
+}
+.map-surface {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  border: 1px solid #49385d;
+}
+.map-surface .leaflet-container {
+  height: clamp(270px, 42vh, 430px);
+  background: #221d34;
+}
+.map-surface img.leaflet-tile {
+  image-rendering: pixelated;
+}
+.map-drawing .leaflet-container {
+  cursor: crosshair;
+}
+.map-position {
+  position: absolute;
+  z-index: 500;
+  bottom: 8px;
+  right: 8px;
+  color: white;
+  background: #211b34;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.map-position:empty {
+  display: none;
+}
+.map-footer {
+  padding-block: 7px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.map-footer p {
+  margin: 0;
+}
+.map-footer a {
+  color: var(--purple);
+}
+.map-loading {
+  padding: 14px;
+  color: var(--muted);
 }
 .field-help,
 .field-error {
@@ -782,6 +830,12 @@ input::placeholder {
   gap: 14px;
   padding-block: 21px;
 }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
 .site-footer a,
 .site-footer span {
   display: inline-flex;
@@ -960,7 +1014,7 @@ body:has(dialog[open]) {
   .hero-print {
     padding: 5px;
   }
-  .hero-print-front > span {
+  .hero-caption {
     padding-top: 5px;
   }
   .hero h1 {

@@ -17,12 +17,14 @@ export type Session = { user: string; photos: Photo[] };
 export type Player = { names: string[]; twinoid: string[] };
 export type Month = { month: number; start: number; sessions: number; photos: number };
 export type Year = { year: number; sessions: number; photos: number; months: Month[] };
+export type FeaturedPhoto = { photo: Photo; year: number };
 export type Manifest = {
   players: Record<string, Player>;
   years: Year[];
   photos: number;
   sessions: number;
   images: number;
+  featured: FeaturedPhoto[];
 };
 export type SessionMatch = {
   user: string;
@@ -38,6 +40,7 @@ export type Filters = Record<CoordinateKey, string> & {
   title: string;
   user: string;
   period: string;
+  location: '' | 'unknown';
   order: 'oldest' | 'newest';
 };
 export type Results = { sessions: SessionMatch[]; total: number; photos: number };

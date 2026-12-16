@@ -4,15 +4,19 @@ import type {
 
 export const sessionGap = 3 * 60 * 60 * 1000;
 export const coordinateKeys: CoordinateKey[] = ['xmin', 'xmax', 'ymin', 'ymax'];
-export const defaultFilters: Filters = {
-  title: '',
-  user: '',
-  period: '',
-  order: 'oldest',
+export const emptyCoordinateBounds = {
   xmin: '',
   xmax: '',
   ymin: '',
   ymax: '',
+};
+export const defaultFilters: Filters = {
+  title: '',
+  user: '',
+  period: '',
+  location: '',
+  order: 'oldest',
+  ...emptyCoordinateBounds,
 };
 export const filterKeys = Object.keys(defaultFilters) as (keyof Filters)[];
 
@@ -41,11 +45,15 @@ export const groupPlayerPhotos = (user: string, photos: Photo[]) => {
 };
 
 export const readFilters = (url: URL): Filters => {
+  const location = url.searchParams.get('location') === 'unknown' ? 'unknown' : '';
+
   return {
     ...(Object.fromEntries(
       filterKeys.map((key) => [key, url.searchParams.get(key) ?? defaultFilters[key]]),
     ) as Filters),
     order: url.searchParams.get('order') === 'newest' ? 'newest' : 'oldest',
+    location,
+    ...(location === 'unknown' ? emptyCoordinateBounds : {}),
   };
 };
 
@@ -59,10 +67,10 @@ export const searchText = (value: string) => {
 
 export const playerMatches = (id: string, player: Player, input: string) => {
   const query = searchText(input);
-  const namespace = /^(muxxu|twinoid)\s*:\s*(\d+)$/.exec(query);
+  const namespace = /^(muxxu\s*:|twinoid\s*:|m#|t#)\s*(\d+)$/.exec(query);
 
   if (namespace) {
-    return namespace[1] === 'muxxu'
+    return namespace[1].startsWith('m')
       ? id === namespace[2]
       : player.twinoid.includes(namespace[2]);
   }
@@ -98,6 +106,11 @@ export const coordinateError = (filters: Filters) => {
 
 export const photoMatcher = (filters: Filters) => {
   const title = searchText(filters.title);
+  const matchesTitle = (photo: Photo) => !title || searchText(photo[2]).includes(title);
+
+  if (filters.location === 'unknown') {
+    return (photo: Photo) => (photo[3] === null || photo[4] === null) && matchesTitle(photo);
+  }
 
   const bounds = coordinateKeys
     .filter((key) => filters[key] !== '')
@@ -111,7 +124,7 @@ export const photoMatcher = (filters: Filters) => {
     );
 
   return (photo: Photo) =>
-    (!title || searchText(photo[2]).includes(title)) &&
+    matchesTitle(photo) &&
     bounds.every(({
       index, min, bound,
     }) => {

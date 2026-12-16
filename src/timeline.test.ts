@@ -7,6 +7,7 @@ import {
   groupPlayerPhotos,
   photoMatcher,
   playerMatches,
+  readFilters,
   sessionGap,
 } from './timeline.ts';
 
@@ -52,9 +53,21 @@ test('matches archived names and both account ID types', () => {
     twinoid: ['18928'],
   };
 
-  for (const query of ['mog', 'Autre Nom', '25', '18928', 'Muxxu:25', 'Twinoid:18928']) {
+  for (const query of ['mog', 'Autre Nom', '25', '18928', 'Muxxu:25', 'Twinoid:18928', 'M#25', 'T#18928']) {
     assert.equal(playerMatches('25', player, query), true);
   }
 
   assert.equal(playerMatches('25', player, 'Muxxu:18928'), false);
+  assert.equal(playerMatches('25', player, 'T#25'), false);
+});
+
+test('filters for missing coordinates and clears bounds from conflicting links', () => {
+  const filters = readFilters(new URL('https://example.test/?location=unknown&xmin=1&title=deja'));
+  const matches = photoMatcher(filters);
+
+  assert.equal(filters.xmin, '');
+  assert.equal(matches([1, 0, 'Déjà coincé', null, null]), true);
+  assert.equal(matches([2, 0, 'Déjà coincé', 0, null]), true);
+  assert.equal(matches([3, 0, 'Déjà coincé', 0, 0]), false);
+  assert.equal(matches([4, 0, 'Bienvenue', null, null]), false);
 });

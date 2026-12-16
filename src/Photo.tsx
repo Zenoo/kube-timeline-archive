@@ -17,8 +17,19 @@ import { archiveDate } from './timeline';
 
 export const imageUrl = (id: number) => imageBase + id + '.webp';
 
-export const PhotoImage = ({ photo, eager }: { photo: Photo; eager?: boolean }) => {
+export const PhotoImage = ({
+  photo, eager, decorative,
+}: {
+  photo: Photo;
+  eager?: boolean;
+  decorative?: boolean;
+}) => {
   const [failed, setFailed] = useState(false);
+  let alt = '';
+
+  if (!decorative) {
+    alt = photo[2] === 'Sans titre' ? 'Untitled Kube screenshot' : photo[2];
+  }
 
   if (photo[5] || failed) {
     return (
@@ -31,9 +42,10 @@ export const PhotoImage = ({ photo, eager }: { photo: Photo; eager?: boolean }) 
 
   return (
     <img
-      alt={photo[2] === 'Sans titre' ? 'Untitled Kube screenshot' : photo[2]}
+      alt={alt}
       src={imageUrl(photo[0])}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager ? 'high' : undefined}
       decoding="async"
       onError={() => setFailed(true)}
     />
@@ -43,7 +55,7 @@ export const PhotoImage = ({ photo, eager }: { photo: Photo; eager?: boolean }) 
 export const Coordinates = ({ photo }: { photo: Photo }) => {
   return photo[3] !== null && photo[4] !== null ? (
     <span className="coords">
-      <MapPin size={13} aria-hidden="true" /> {photo[3]}, {photo[4]}
+      <MapPin size={13} aria-hidden="true" /> {'[' + photo[3] + '] [' + photo[4] + ']'}
     </span>
   ) : (
     <span className="coords">Location unknown</span>

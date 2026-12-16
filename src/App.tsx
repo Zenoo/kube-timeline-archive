@@ -1,6 +1,7 @@
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import {
   ArrowDown,
-  ArrowDownUp,
   ArrowUpRight,
   Boxes,
   CalendarDays,
@@ -15,6 +16,8 @@ import {
 } from 'react';
 import {
   archiveRepo,
+  type CoordinateKey,
+  type FeaturedPhoto,
   type Filters,
   type Manifest,
   type Results,
@@ -23,12 +26,13 @@ import {
   type TimelineResponse,
 } from './archive';
 import { ArchiveFilters } from './Filters';
-import { PhotoDialog } from './Photo';
+import { PhotoDialog, PhotoImage } from './Photo';
 import { SessionCard } from './Session';
 import {
   archiveDate,
   coordinateError,
   defaultFilters,
+  emptyCoordinateBounds,
   filterKeys,
   readFilters,
 } from './timeline';
@@ -49,7 +53,44 @@ const updateUrl = (update: (params: URLSearchParams) => void) => {
   history.replaceState(null, '', url);
 };
 
-const Hero = ({ manifest, onPhoto }: { manifest: Manifest | null; onPhoto: () => void }) => {
+const FeaturedPrint = ({
+  entry, position, onPhoto,
+}: {
+  entry: FeaturedPhoto;
+  position: 'front' | 'back';
+  onPhoto: (id: number, year: number) => void;
+}) => {
+  const { photo, year } = entry;
+
+  return (
+    <button
+      type="button"
+      className={'hero-print hero-print-' + position}
+      onClick={() => onPhoto(photo[0], year)}
+    >
+      <span className="hero-preview">
+        <PhotoImage photo={photo} eager decorative />
+      </span>
+      <span className="hero-caption">
+        <strong lang="fr">{photo[2]}</strong>
+        <small>{archiveDate(photo[1], 'month')}</small>
+        <ArrowUpRight aria-hidden="true" size={15} />
+      </span>
+    </button>
+  );
+};
+
+const Hero = ({ manifest, onPhoto }: {
+  manifest: Manifest | null;
+  onPhoto: (id: number, year: number) => void;
+}) => {
+  const [[frontSeed, backSeed]] = useState(() => [Math.random(), Math.random()]);
+  const featured = manifest?.featured ?? [];
+  const frontIndex = Math.floor(frontSeed * featured.length);
+  const backIndex = Math.floor(backSeed * (featured.length - 1));
+  const front = featured[frontIndex];
+  const back = featured[backIndex >= frontIndex ? backIndex + 1 : backIndex];
+
   return (
     <section className="hero" aria-labelledby="archive-title">
       <div className="hero-inner wrap">
@@ -71,21 +112,8 @@ const Hero = ({ manifest, onPhoto }: { manifest: Manifest | null; onPhoto: () =>
           </a>
         </div>
         <div className="hero-art">
-          <div className="hero-print hero-print-back" aria-hidden="true">
-            <img src="./hero-forest.webp" alt="" />
-          </div>
-          <button type="button" className="hero-print hero-print-front" onClick={onPhoto}>
-            <img
-              src="./hero-bridge.webp"
-              alt="A wooden bridge over blue water in the original Kube"
-              fetchPriority="high"
-            />
-            <span>
-              <strong lang="fr">Le pont</strong>
-              <small>FEB 2010</small>
-              <ArrowUpRight aria-hidden="true" size={15} />
-            </span>
-          </button>
+          {front && <FeaturedPrint entry={front} position="front" onPhoto={onPhoto} />}
+          {back && <FeaturedPrint entry={back} position="back" onPhoto={onPhoto} />}
         </div>
         {manifest && (
           <div className="hero-stat">
@@ -303,9 +331,18 @@ export const App = () => {
   const setFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => {
     setFilters((previous) => ({
       ...previous,
+      ...(key === 'location' && value === 'unknown' ? emptyCoordinateBounds : {}),
       [key]: value,
     }));
   };
+
+  const setCoordinateBounds = useCallback((bounds: Partial<Record<CoordinateKey, string>>) => {
+    setFilters((previous) => ({
+      ...previous,
+      ...bounds,
+      location: '',
+    }));
+  }, []);
 
   const closePhoto = () => {
     photoVersion.current++;
@@ -359,7 +396,9 @@ export const App = () => {
   } else if (loading) {
     resultStatus = 'Searching the archive…';
   } else if (result) {
-    const sessions = number.format(result.total) + (result.total === 1 ? ' session' : ' sessions');
+    const sessions =
+      number.format(result.total) + (result.total === 1 ? ' session' : ' sessions');
+
     const photos = number.format(result.photos) + (result.photos === 1 ? ' photo' : ' photos');
 
     resultStatus = sessions + ' · ' + photos;
@@ -383,7 +422,7 @@ export const App = () => {
           </a>
         </div>
       </header>
-      <Hero manifest={manifest} onPhoto={() => void openById(20, 2010)} />
+      <Hero manifest={manifest} onPhoto={(id, year) => void openById(id, year)} />
       {photoError && (
         <div className="wrap photo-error" role="alert">
           {photoError}
@@ -412,28 +451,25 @@ export const App = () => {
               Photos by the same player belong to a session when each gap is under 3 hours.
             </p>
           </div>
-          <label className="sort">
-            <ArrowDownUp size={16} />
-            <span className="sr-only" id="timeline-order-label">
-              Timeline order
-            </span>
-            <select
-              aria-labelledby="timeline-order-label"
-              value={filters.order}
-              onChange={(event) =>
-                setFilter('order', event.target.value === 'newest' ? 'newest' : 'oldest')
-              }
-            >
-              <option value="oldest">Oldest first</option>
-              <option value="newest">Newest first</option>
-            </select>
-            <ChevronDown size={15} />
-          </label>
+          <TextField
+            select
+            size="small"
+            className="timeline-sort"
+            label="Timeline order"
+            value={filters.order}
+            onChange={(event) =>
+              setFilter('order', event.target.value === 'newest' ? 'newest' : 'oldest')
+            }
+          >
+            <MenuItem value="oldest">Oldest first</MenuItem>
+            <MenuItem value="newest">Newest first</MenuItem>
+          </TextField>
         </div>
         <ArchiveFilters
           filters={filters}
           manifest={manifest}
           setFilter={setFilter}
+          setCoordinateBounds={setCoordinateBounds}
           clear={clear}
         />
         <div className="results-bar">
@@ -515,9 +551,17 @@ export const App = () => {
           <span>
             <Boxes size={21} /> Kube Photo Archive
           </span>
-          <a href={archiveRepo} target="_blank" rel="noreferrer">
-            Photos preserved by TheToto <ArrowUpRight size={15} />
-          </a>
+          <nav className="footer-links" aria-label="Project credits">
+            <a href={archiveRepo} target="_blank" rel="noreferrer">
+              Photos preserved by TheToto <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <a href="https://github.com/Zenoo" target="_blank" rel="noreferrer">
+              Built by Zenoo <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <a href="https://github.com/Zenoo/kube-timeline-archive" target="_blank" rel="noreferrer">
+              Timeline source <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </nav>
         </div>
       </footer>
       {selection && manifest && (
