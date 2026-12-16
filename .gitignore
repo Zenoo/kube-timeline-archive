@@ -1,0 +1,11 @@
+node_modules/
+dist/
+public/data/
+.archive-source/
+archive-images.txt
+archive-repo.json
+photo-tree.json
+remake-photo.html
+source-photos.json
+hero-preview/
+verification/
