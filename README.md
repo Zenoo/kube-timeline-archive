@@ -1,6 +1,6 @@
 # Kube Photo Archive
 
-Browse the original Kube photos by date and play session. Search by title, player name, Muxxu ID, Twinoid ID, or inclusive X and Y boundaries. The site runs entirely on GitHub Pages.
+Browse the original Kube photos by play session and jump to a year or month. Search by title, player name, Muxxu ID, Twinoid ID, or inclusive X and Y boundaries. The site runs entirely on GitHub Pages.
 
 The archive groups consecutive photos from the same Muxxu account when their timestamps are less than three hours apart. It calculates sessions before filtering and assigns each session to its starting year. Times use Europe/Paris. For ambiguous local times when the clocks move back, the build uses the earlier occurrence.
 

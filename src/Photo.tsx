@@ -72,7 +72,7 @@ export function PhotoDialog({ session, player, photoId, onNavigate, onClose }: {
       </div>
       <div className="viewer-caption">
         <div>
-          <h2 id="viewer-title">{photo[2]}</h2>
+          <h2 id="viewer-title" lang="fr">{photo[2]}</h2>
           <p>By {player.names[0]} · {archiveDate(photo[1], 'day')} at {archiveDate(photo[1], 'time')}</p>
           <div className="viewer-meta"><Coordinates photo={photo} /><span>#{photo[0]}</span></div>
         </div>

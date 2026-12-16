@@ -38,8 +38,8 @@ export function ArchiveFilters({ filters, manifest, setFilter, clear }: {
         <datalist id={inputList}>{suggestions.map((name) => <option value={name} key={name} />)}</datalist>
       </label>
       <label className="field">
-        <span>Session date</span>
-        <span className="input-shell"><CalendarDays size={17} /><select value={filters.period} onChange={(event) => setFilter('period', event.target.value)}>
+        <span id="session-date-label">Session date</span>
+        <span className="input-shell"><CalendarDays size={17} /><select aria-labelledby="session-date-label" value={filters.period} onChange={(event) => setFilter('period', event.target.value)}>
           <option value="">All years</option>
           {manifest?.years.map(({ year, months }) => <optgroup label={String(year)} key={year}>
             <option value={year}>All of {year}</option>

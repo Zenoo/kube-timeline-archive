@@ -30,9 +30,9 @@ function Hero({ manifest, onPhoto }: { manifest: Manifest | null; onPhoto: () =>
       </div>
       <div className="hero-art">
         <div className="hero-print hero-print-back" aria-hidden="true"><img src="./hero-forest.webp" alt="" /></div>
-        <button type="button" className="hero-print hero-print-front" onClick={onPhoto} aria-labelledby="featured-photo-title featured-photo-date">
+        <button type="button" className="hero-print hero-print-front" onClick={onPhoto}>
           <img src="./hero-bridge.webp" alt="A wooden bridge over blue water in the original Kube" fetchPriority="high" />
-          <span><strong id="featured-photo-title">Le pont</strong><small id="featured-photo-date">FEB 2010</small><ArrowUpRight size={15} /></span>
+          <span><strong lang="fr">Le pont</strong><small>FEB 2010</small><ArrowUpRight aria-hidden="true" size={15} /></span>
         </button>
       </div>
       {manifest && <div className="hero-stat"><Camera size={15} /> {number.format(manifest.photos)} photo records <span>·</span> {number.format(Object.keys(manifest.players).length)} players</div>}
@@ -188,8 +188,8 @@ export function App() {
           <p>Photos by the same player belong to a session when each gap is under 3 hours.</p>
         </div>
         <label className="sort">
-          <ArrowDownUp size={16} /><span className="sr-only">Timeline order</span>
-          <select value={filters.order} onChange={(event) => setFilter('order', event.target.value === 'newest' ? 'newest' : 'oldest')}>
+          <ArrowDownUp size={16} /><span className="sr-only" id="timeline-order-label">Timeline order</span>
+          <select aria-labelledby="timeline-order-label" value={filters.order} onChange={(event) => setFilter('order', event.target.value === 'newest' ? 'newest' : 'oldest')}>
             <option value="oldest">Oldest first</option><option value="newest">Newest first</option>
           </select><ChevronDown size={15} />
         </label>
