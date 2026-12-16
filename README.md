@@ -16,4 +16,6 @@ pnpm archive
 pnpm dev
 ```
 
+Run `pnpm lint` to check the LaBrute ESLint conventions or `pnpm lint:fix` to apply automatic fixes.
+
 `pnpm archive` reads a pinned Git tree and downloads its metadata without checking out the photo files. It writes the generated index to `public/data`. `pnpm build` produces the static site in `dist`. The GitHub Actions workflow rebuilds and publishes it to GitHub Pages on pushes to `main`.
